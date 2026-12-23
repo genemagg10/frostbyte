@@ -1,0 +1,20 @@
+{
+  "name": "frostbyte",
+  "version": "2.0.0",
+  "description": "FrostByte — a 3D downhill ski chase in the browser",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "build": "node scripts/build.mjs",
+    "preview": "python3 -m http.server 8080 --directory dist"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/genemagg10/frostbyte.git"
+  },
+  "homepage": "https://genemagg10.github.io/frostbyte/",
+  "dependencies": {
+    "three": "^0.188.0"
+  }
+}

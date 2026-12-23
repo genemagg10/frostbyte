@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>FrostByte</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #0a0e1a;
+            font-family: 'Share Tech Mono', 'Courier New', monospace;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .info {
+            color: #fff;
+            text-align: center;
+            font-size: 14px;
+        }
+        .info h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: clamp(18px, 5vw, 28px);
+            margin-bottom: 2px;
+            color: #00DDFF;
+            text-shadow: 0 0 12px rgba(0,191,255,0.6), 0 0 30px rgba(0,100,200,0.3);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        #gameCanvas {
+            border: 2px solid #1a4a6a;
+            box-shadow: 0 0 15px rgba(0,150,255,0.2);
+            cursor: none;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            touch-action: none;
+            display: block;
+        }
+
+        #score {
+            color: #00EEFF;
+            font-family: 'Share Tech Mono', 'Courier New', monospace;
+            font-size: clamp(12px, 3vw, 16px);
+            text-shadow: 0 0 6px rgba(0,200,255,0.4);
+        }
+
+        .controls {
+            color: #5588aa;
+            font-size: clamp(10px, 2.5vw, 12px);
+            text-align: center;
+            padding: 0 8px;
+            max-width: 640px;
+        }
+
+        /* Show desktop controls only on non-touch devices */
+        .controls-desktop { display: block; }
+        .controls-mobile  { display: none;  }
+
+        @media (pointer: coarse) {
+            .controls-desktop { display: none;  }
+            .controls-mobile  { display: block; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="info">
+            <h1>FrostByte</h1>
+            <div id="score">Distance: 0m | Best: 0m | Speed: 0</div>
+        </div>
+        <canvas id="gameCanvas" width="640" height="480"></canvas>
+        <div class="controls">
+            <p class="controls-desktop">
+                Arrow Keys / WASD to steer &nbsp;|&nbsp; Mouse to aim &nbsp;|&nbsp;
+                <strong>Q</strong> shoot back &nbsp;|&nbsp; <strong>E / Space</strong> shoot forward &nbsp;|&nbsp; F &ndash; speed boost<br>
+                Collect power-up coins to upgrade your gun! &nbsp; Yeti appears at 5 000 m
+            </p>
+            <p class="controls-mobile">
+                Drag to steer &nbsp;|&nbsp; <strong>JUMP</strong> to jump &nbsp;|&nbsp;
+                <strong>◄ ►</strong> shoot back / forward<br>
+                Collect power-up coins to upgrade your gun! &nbsp; Yeti at 5 000 m
+            </p>
+        </div>
+    </div>
+    <script src="game.js"></script>
+</body>
+</html>

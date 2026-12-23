@@ -1,108 +1,80 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
-    <title>FrostByte</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            background: #0a0e1a;
-            font-family: 'Share Tech Mono', 'Courier New', monospace;
-            overflow: hidden;
-            touch-action: none;
-        }
-
-        .game-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            width: 100%;
-        }
-
-        .info {
-            color: #fff;
-            text-align: center;
-            font-size: 14px;
-        }
-        .info h1 {
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 900;
-            font-size: clamp(18px, 5vw, 28px);
-            margin-bottom: 2px;
-            color: #00DDFF;
-            text-shadow: 0 0 12px rgba(0,191,255,0.6), 0 0 30px rgba(0,100,200,0.3);
-            letter-spacing: 4px;
-            text-transform: uppercase;
-        }
-
-        #gameCanvas {
-            border: 2px solid #1a4a6a;
-            box-shadow: 0 0 15px rgba(0,150,255,0.2);
-            cursor: none;
-            image-rendering: pixelated;
-            image-rendering: crisp-edges;
-            touch-action: none;
-            display: block;
-        }
-
-        #score {
-            color: #00EEFF;
-            font-family: 'Share Tech Mono', 'Courier New', monospace;
-            font-size: clamp(12px, 3vw, 16px);
-            text-shadow: 0 0 6px rgba(0,200,255,0.4);
-        }
-
-        .controls {
-            color: #5588aa;
-            font-size: clamp(10px, 2.5vw, 12px);
-            text-align: center;
-            padding: 0 8px;
-            max-width: 640px;
-        }
-
-        /* Show desktop controls only on non-touch devices */
-        .controls-desktop { display: block; }
-        .controls-mobile  { display: none;  }
-
-        @media (pointer: coarse) {
-            .controls-desktop { display: none;  }
-            .controls-mobile  { display: block; }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#f0b27a">
+  <title>FrostByte</title>
+  <link rel="stylesheet" href="./css/frostbyte.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.js"
+    }
+  }
+  </script>
 </head>
 <body>
-    <div class="game-container">
-        <div class="info">
-            <h1>FrostByte</h1>
-            <div id="score">Distance: 0m | Best: 0m | Speed: 0</div>
-        </div>
-        <canvas id="gameCanvas" width="640" height="480"></canvas>
-        <div class="controls">
-            <p class="controls-desktop">
-                Arrow Keys / WASD to steer &nbsp;|&nbsp; Mouse to aim &nbsp;|&nbsp;
-                <strong>Q</strong> shoot back &nbsp;|&nbsp; <strong>E / Space</strong> shoot forward &nbsp;|&nbsp; F &ndash; speed boost<br>
-                Collect power-up coins to upgrade your gun! &nbsp; Yeti appears at 5 000 m
-            </p>
-            <p class="controls-mobile">
-                Drag to steer &nbsp;|&nbsp; <strong>JUMP</strong> to jump &nbsp;|&nbsp;
-                <strong>◄ ►</strong> shoot back / forward<br>
-                Collect power-up coins to upgrade your gun! &nbsp; Yeti at 5 000 m
-            </p>
-        </div>
+  <canvas id="view"></canvas>
+  <canvas id="speedlines"></canvas>
+  <div id="blurveil"></div>
+  <div id="eggs" aria-hidden="true"></div>
+
+  <div id="hud">
+    <div id="scoreblock">
+      <div id="score">0</div>
+      <div id="combo"></div>
     </div>
-    <script src="game.js"></script>
+    <div id="yetiDist">Yeti 72 m</div>
+    <div id="biomeName"></div>
+    <div id="pops"></div>
+    <div id="bl">
+      <div id="dist">0 m</div>
+      <div id="alt">4 200 m</div>
+    </div>
+    <div id="br">
+      <div id="speed">0 <small>KM/H</small></div>
+      <div id="power"></div>
+    </div>
+  </div>
+
+  <div id="touchui" class="hidden">
+    <button id="tiltBtn" class="bigbtn" type="button">TILT</button>
+    <button id="jumpBtn" class="bigbtn" type="button">JUMP</button>
+  </div>
+
+  <div id="title" class="overlay">
+    <div class="card">
+      <h1>FROSTBYTE</h1>
+      <p class="sub">Race the ridge. The yeti is already behind you.</p>
+      <div class="row">
+        <button class="choice active" data-ride="skier" type="button">SKIER</button>
+        <button class="choice" data-ride="snowboarder" type="button">SNOWBOARD</button>
+      </div>
+      <div class="row">
+        <button class="choice active" data-mode="classic" type="button">CLASSIC</button>
+        <button class="choice" data-mode="easy" type="button">EASY</button>
+      </div>
+      <div class="row">
+        <button id="playBtn" class="play" type="button">DROP IN</button>
+      </div>
+      <p class="hint" id="bestLine">Best score 0</p>
+      <p class="hint" id="controlHint">Arrows or WASD to carve · Space to jump · Space again to flip</p>
+    </div>
+  </div>
+
+  <div id="over" class="overlay hidden">
+    <div class="card">
+      <h1 id="overTitle">SCOOPED!</h1>
+      <div id="overStats"></div>
+      <div class="row">
+        <button id="againBtn" class="play" type="button">PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/game.js"></script>
 </body>
 </html>
