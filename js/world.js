@@ -44,9 +44,11 @@ export function heightAt(x, z) {
     h += wall * (18 + fbm(x * 0.05, z * 0.04, 2) * 8);
     h -= 1.4;
   } else if (b.id === 'cliff') {
-    const drop = smooth(clamp((b.local - 118) / 28, 0, 1));
-    h -= drop * 16;
-    if (b.local > 150) h -= 4;
+    const lip = smooth(clamp((b.local - 108) / 10, 0, 1)) * (1 - smooth(clamp((b.local - 128) / 16, 0, 1)));
+    h += lip * 3.2;
+    const drop = smooth(clamp((b.local - 124) / 22, 0, 1));
+    h -= drop * 22;
+    if (b.local > 156) h -= 6;
   } else if (b.id === 'cave') {
     h += 0.6;
     const wall = smooth(clamp((Math.abs(x) - 11) / 8, 0, 1));
@@ -157,28 +159,27 @@ function cloudMaterial() {
         float n = noise(p) * 0.6 + noise(p * 2.3) * 0.3 + noise(p * 5.1) * 0.1;
         float edge = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x)
                    * smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.82, vUv.y);
-        float a = smoothstep(0.38, 0.72, n) * 0.78 * edge;
+        float a = smoothstep(0.32, 0.68, n) * 0.9 * edge;
         gl_FragColor = vec4(vec3(0.96, 0.93, 0.90), a);
       }
     `,
   });
 }
 
-function makePeakRing(radius, count, height, color, y) {
+function makePeakBand(count, height, color, spread) {
   const group = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.95, metalness: 0, flatShading: false });
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.96, metalness: 0 });
+  const capMat = new THREE.MeshStandardMaterial({ color: '#f4f8fc', roughness: 0.82 });
   for (let i = 0; i < count; i++) {
-    const a = (i / count) * Math.PI * 2;
-    const h = height * (0.65 + hashish(i, radius) * 0.55);
-    const geo = new THREE.ConeGeometry(18 + hashish(i, 3) * 16, h, 7, 3);
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(Math.cos(a) * radius, y + h * 0.35, Math.sin(a) * radius);
+    const t = count === 1 ? 0.5 : i / (count - 1);
+    const x = (t - 0.5) * spread + (hashish(i, 9) - 0.5) * 18;
+    const z = (hashish(i, 4) - 0.5) * 40;
+    const h = height * (0.62 + hashish(i, 2) * 0.55);
+    const mesh = new THREE.Mesh(new THREE.ConeGeometry(22 + hashish(i, 3) * 18, h, 9, 4), mat);
+    mesh.position.set(x, h * 0.42, z);
     group.add(mesh);
-    const cap = new THREE.Mesh(
-      new THREE.ConeGeometry(8 + hashish(i, 5) * 6, h * 0.28, 7, 2),
-      new THREE.MeshStandardMaterial({ color: '#f7fbff', roughness: 0.8 })
-    );
-    cap.position.set(mesh.position.x, mesh.position.y + h * 0.38, mesh.position.z);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(10 + hashish(i, 5) * 7, h * 0.3, 9, 2), capMat);
+    cap.position.set(x, h * 0.78, z);
     group.add(cap);
   }
   return group;
@@ -341,8 +342,8 @@ export function createWorld(scene, quality) {
   clouds.rotation.x = -Math.PI / 2;
   scene.add(clouds);
 
-  const peaksFar = makePeakRing(520, 16, 160, '#7f93ab', 0);
-  const peaksMid = makePeakRing(300, 12, 110, '#6a7f96', 0);
+  const peaksFar = makePeakBand(13, 88, '#8aa0b4', 640);
+  const peaksMid = makePeakBand(9, 58, '#73889c', 420);
   scene.add(peaksFar);
   scene.add(peaksMid);
 
@@ -408,7 +409,7 @@ export function createWorld(scene, quality) {
     const rand = mulberry32(seedFrom(index, 17));
     const midZ = z0 + CHUNK_LEN * 0.5;
     const biome = biomeAt(midZ);
-    const dens = biome.id === 'forest' ? 1 : biome.id === 'ridge' ? 0.35 : biome.id === 'village' ? 0.45 : 0.55;
+    const dens = biome.id === 'forest' ? 1 : biome.id === 'ridge' ? 0.35 : biome.id === 'cave' ? 0.08 : biome.id === 'village' ? 0.4 : 0.55;
     const treeN = Math.floor((quality === 'low' ? 5 : 9) * dens + rand() * 3);
     const rockN = Math.floor((biome.id === 'gorge' ? 6 : 3) + rand() * 2);
 
@@ -497,10 +498,10 @@ export function createWorld(scene, quality) {
     sync(playerZ);
     const h = heightAt(0, playerZ);
     sky.position.set(0, h, playerZ);
-    clouds.position.set(0, h - 78, playerZ + 80);
+    clouds.position.set(0, h - 42, playerZ + 30);
     clouds.material.uniforms.time.value = time;
-    peaksFar.position.set(0, h - 120, playerZ + 40);
-    peaksMid.position.set(0, h - 90, playerZ + 20);
+    peaksFar.position.set(0, h - 78, playerZ + 560);
+    peaksMid.position.set(0, h - 52, playerZ + 340);
     townA.position.set(-90, h - 118, playerZ + 210);
     townB.position.set(110, h - 124, playerZ + 280);
 
@@ -524,9 +525,10 @@ export function createWorld(scene, quality) {
       caveBits.forEach((bit, k) => {
         const z = playerZ + k * 14;
         const y = heightAt(0, z);
-        bit.ceil.position.set(0, y + 8.4, z);
-        bit.left.position.set(-13, y + 4, z);
-        bit.right.position.set(13, y + 4, z);
+        bit.ceil.position.set(0, y + 7.6, z);
+        bit.ceil.scale.set(1, 1, 1.15);
+        bit.left.position.set(-12.2, y + 3.6, z);
+        bit.right.position.set(12.2, y + 3.6, z);
       });
     }
   }
