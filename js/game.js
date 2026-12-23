@@ -294,7 +294,15 @@ window.FrostByte = {
   ready: true,
   stage: 'play',
   start: resetRun,
-  setDistance(d) { state.z = d; state.distance = d; },
+  setDistance(d) {
+    state.z = d;
+    state.distance = d;
+    state.intro = 0;
+    state.mode = 'play';
+    const y = heightAt(state.x, state.z);
+    camera.position.set(state.x, y + 4.2, state.z - 9.4);
+    camera.lookAt(state.x, y + 1.2, state.z + 18);
+  },
   lookBack() {
     camera.position.set(yeti.position.x - 3.2, yeti.position.y + 3.1, yeti.position.z - 6.5);
     camera.lookAt(state.x, heightAt(state.x, state.z) + 1.3, state.z + 4);
