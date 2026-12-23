@@ -235,6 +235,19 @@ export function createChalet() {
   roof.position.y = 4.1;
   roof.castShadow = true;
   g.add(roof);
+  const snowCap = new THREE.Mesh(
+    new THREE.ConeGeometry(3.5, 0.7, 4),
+    new THREE.MeshStandardMaterial({ color: '#f4f8fc', roughness: 0.84 })
+  );
+  snowCap.rotation.y = Math.PI / 4;
+  snowCap.position.y = 4.85;
+  g.add(snowCap);
+  const chimney = new THREE.Mesh(
+    new THREE.BoxGeometry(0.45, 1.1, 0.45),
+    new THREE.MeshStandardMaterial({ color: '#6d5348', roughness: 0.86 })
+  );
+  chimney.position.set(1.3, 4.7, -0.6);
+  g.add(chimney);
   const winMat = new THREE.MeshStandardMaterial({
     color: '#ffe7b0',
     emissive: '#ffb24a',
@@ -347,10 +360,12 @@ export function createWorld(scene, quality) {
   scene.add(peaksFar);
   scene.add(peaksMid);
 
-  const townA = makeTown(1.6, true);
-  const townB = makeTown(1.2, true);
+  const townA = makeTown(2.4, true);
+  const townB = makeTown(1.8, true);
+  const townC = makeTown(1.5, true);
   scene.add(townA);
   scene.add(townB);
+  scene.add(townC);
 
   const village = new THREE.Group();
   scene.add(village);
@@ -502,20 +517,22 @@ export function createWorld(scene, quality) {
     clouds.material.uniforms.time.value = time;
     peaksFar.position.set(0, h - 78, playerZ + 560);
     peaksMid.position.set(0, h - 52, playerZ + 340);
-    townA.position.set(-90, h - 118, playerZ + 210);
-    townB.position.set(110, h - 124, playerZ + 280);
+    townA.position.set(-78, h - 34, playerZ + 250);
+    townB.position.set(92, h - 38, playerZ + 310);
+    townC.position.set(-20, h - 46, playerZ + 380);
 
     const villageStart = 1680;
-    const showVillage = playerZ > 900;
+    const showVillage = playerZ > 1480 && biomeAt(playerZ).id !== 'cave';
     village.visible = showVillage;
     if (showVillage) {
-      const baseZ = Math.max(villageStart, playerZ + 40);
-      village.position.set(0, 0, 0);
+      const approach = clamp((playerZ - 1480) / 420, 0, 1);
+      const baseZ = Math.max(villageStart, playerZ + 70 - approach * 28);
       village.children.forEach((c, i) => {
         const side = i % 2 === 0 ? -1 : 1;
-        const z = baseZ + i * 16;
-        const x = side * (16 + (i % 4) * 2.4);
-        c.position.set(x, heightAt(x, z) - 1.2, z);
+        const z = baseZ + i * 14;
+        const x = side * (18 + (i % 4) * 2.8);
+        c.position.set(x, heightAt(x, z) - 0.4, z);
+        c.scale.setScalar(1.85 + approach * 0.4);
       });
     }
 
