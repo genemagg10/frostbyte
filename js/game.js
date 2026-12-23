@@ -1,38 +1,57 @@
 import * as THREE from 'three';
+import { createWorld, heightAt, biomeAt } from './world.js';
 
 const canvas = document.getElementById('view');
+const quality = (window.innerWidth < 700 || matchMedia('(pointer: coarse)').matches) ? 'med' : 'high';
+
 const renderer = new THREE.WebGLRenderer({
   canvas,
-  antialias: true,
+  antialias: quality !== 'low',
   powerPreference: 'high-performance',
 });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality === 'high' ? 1.75 : 1.35));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.28;
+renderer.shadowMap.enabled = quality === 'high';
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#f0b27a');
-scene.fog = new THREE.Fog('#e8c4a4', 40, 280);
+scene.fog = new THREE.Fog('#f0c9a4', 90, quality === 'high' ? 780 : 480);
 
-const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 900);
-camera.position.set(0, 6, -10);
-camera.lookAt(0, 2, 12);
+const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 1200);
 
-const hemi = new THREE.HemisphereLight('#ffe2b8', '#8aa0b8', 0.85);
+const hemi = new THREE.HemisphereLight('#ffe6c4', '#c5d4e4', 1.15);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight('#ffd2a0', 1.55);
-sun.position.set(-40, 28, -10);
+const sun = new THREE.DirectionalLight('#ffd0a0', 2.15);
+sun.position.set(-50, 36, -18);
+sun.castShadow = quality === 'high';
+if (sun.castShadow) {
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.near = 2;
+  sun.shadow.camera.far = 160;
+  sun.shadow.camera.left = -40;
+  sun.shadow.camera.right = 40;
+  sun.shadow.camera.top = 40;
+  sun.shadow.camera.bottom = -40;
+}
 scene.add(sun);
+scene.add(sun.target);
 
-const snow = new THREE.Mesh(
-  new THREE.PlaneGeometry(240, 420, 1, 1),
-  new THREE.MeshStandardMaterial({ color: '#f4f7fb', roughness: 0.92, metalness: 0.02 })
+const world = createWorld(scene, quality);
+
+const rider = new THREE.Mesh(
+  new THREE.CapsuleGeometry(0.35, 0.9, 6, 12),
+  new THREE.MeshStandardMaterial({ color: '#2878C8' })
 );
-snow.rotation.x = -Math.PI / 2;
-snow.position.z = 80;
-scene.add(snow);
+rider.castShadow = true;
+scene.add(rider);
+
+let z = 8;
+let x = 0;
+const clock = new THREE.Clock();
+camera.position.set(0, heightAt(0, 0) + 4.6, -11.5);
 
 function resize() {
   const w = window.innerWidth;
@@ -44,9 +63,49 @@ function resize() {
 window.addEventListener('resize', resize);
 
 function tick() {
+  const dt = Math.min(0.05, clock.getDelta());
+  const t = clock.elapsedTime;
+  z += 18 * dt;
+  const y = heightAt(x, z);
+  rider.position.set(x, y + 0.9, z);
+  world.update(z, t);
+  const camY = y + 4.6;
+  camera.position.lerp(new THREE.Vector3(x * 0.25, camY, z - 11.5), 0.18);
+  camera.lookAt(x, y + 1.3, z + 22);
+  sun.position.set(x - 50, y + 36, z - 18);
+  sun.target.position.set(x, y, z + 10);
   renderer.render(scene, camera);
   requestAnimationFrame(tick);
 }
 tick();
 
-window.FrostByte = { ready: true, stage: 'scaffold' };
+window.FrostByte = {
+  ready: true,
+  stage: 'world',
+  setDistance(d) {
+    z = d;
+    const y = heightAt(x, z);
+    camera.position.set(x, y + 4.6, z - 11.5);
+    camera.lookAt(x, y + 1.3, z + 22);
+  },
+  biomeAt,
+  debugVillage() {
+    const info = world.debugVillage?.() || null;
+    camera.updateMatrixWorld();
+    camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+    const v = new THREE.Vector3(info.world.x, info.world.y + 2, info.world.z);
+    v.project(camera);
+    info.ndc = { x: v.x, y: v.y, z: v.z };
+    info.ground = world.heightAt(info.world.x, info.world.z);
+    const dir = new THREE.Vector3();
+    camera.getWorldDirection(dir);
+    info.dir = { x: dir.x, y: dir.y, z: dir.z };
+    info.up = { x: camera.up.x, y: camera.up.y, z: camera.up.z };
+    info.cam = {
+      x: +camera.position.x.toFixed(1),
+      y: +camera.position.y.toFixed(1),
+      z: +camera.position.z.toFixed(1),
+    };
+    return info;
+  },
+};
