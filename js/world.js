@@ -327,6 +327,21 @@ function makeFlag(color) {
   return g;
 }
 
+function makePickup(type) {
+  const colors = { boost: '#FFD700', shield: '#00FF7F', magnet: '#87CEEB', cocoa: '#C9844A', flake: '#E8F6FF' };
+  const mesh = new THREE.Mesh(
+    new THREE.OctahedronGeometry(type === 'flake' ? 0.38 : 0.55, 0),
+    new THREE.MeshStandardMaterial({
+      color: colors[type],
+      emissive: colors[type],
+      emissiveIntensity: 0.35,
+      roughness: 0.35,
+    })
+  );
+  mesh.castShadow = true;
+  return mesh;
+}
+
 function makeRamp() {
   const mesh = new THREE.Mesh(
     new THREE.BoxGeometry(4.2, 0.35, 5.4),
@@ -461,6 +476,16 @@ export function createWorld(scene, quality) {
         obstacles.push({ type: 'gate', x: 0, z, r: gap, mesh: left, hit: false, near: false, scored: false });
       }
     }
+    if (rand() < 0.42) {
+      const types = ['boost', 'shield', 'magnet', 'cocoa', 'flake', 'flake'];
+      const type = types[Math.floor(rand() * types.length)];
+      const x = (rand() * 2 - 1) * 10;
+      const z = z0 + 6 + rand() * 18;
+      const mesh = makePickup(type);
+      mesh.position.set(x, heightAt(x, z) + 1.3, z);
+      group.add(mesh);
+      pickups.push({ type, x, z, mesh, taken: false });
+    }
     if (rand() < 0.38) {
       const x = (rand() * 2 - 1) * 8;
       const z = z0 + 10 + rand() * 10;
@@ -488,6 +513,9 @@ export function createWorld(scene, quality) {
     for (let i = ramps.length - 1; i >= 0; i--) {
       if (ramps[i].mesh.parent === c.group) ramps.splice(i, 1);
     }
+    for (let i = pickups.length - 1; i >= 0; i--) {
+      if (pickups[i].mesh.parent === c.group) pickups.splice(i, 1);
+    }
   }
 
   function sync(playerZ) {
@@ -506,6 +534,12 @@ export function createWorld(scene, quality) {
     }
     for (let i = ramps.length - 1; i >= 0; i--) {
       if (ramps[i].z < playerZ - 50) ramps.splice(i, 1);
+    }
+    for (let i = pickups.length - 1; i >= 0; i--) {
+      if (pickups[i].z < playerZ - 40 || pickups[i].taken) pickups.splice(i, 1);
+    }
+    for (const p of pickups) {
+      if (p.mesh) p.mesh.rotation.y += 0.04;
     }
   }
 
