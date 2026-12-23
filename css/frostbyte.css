@@ -1,0 +1,300 @@
+:root {
+  --ink: #f7fbff;
+  --gold: #ffd56a;
+  --cyan: #7ee7ff;
+  --panel: rgba(12, 18, 28, 0.62);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #1a2433;
+  color: var(--ink);
+  font-family: "Avenir Next", "Segoe UI", "Trebuchet MS", sans-serif;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#speedlines, #blurveil, #eggs {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+#speedlines { z-index: 3; }
+#blurveil {
+  z-index: 2;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(255, 214, 160, 0.08) 100%);
+  transition: opacity 120ms linear;
+}
+#eggs { z-index: 8; overflow: hidden; }
+
+.egg {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+  font-size: 28px;
+  opacity: 0;
+}
+
+#hud {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  padding: calc(12px + var(--safe-t)) calc(16px + var(--safe-r)) calc(12px + var(--safe-b)) calc(16px + var(--safe-l));
+}
+
+#scoreblock {
+  position: absolute;
+  top: calc(14px + var(--safe-t));
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+#score {
+  font-size: clamp(22px, 4.4vw, 34px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+#combo {
+  margin-top: 2px;
+  font-size: clamp(13px, 2.4vw, 16px);
+  color: var(--gold);
+  font-weight: 700;
+  min-height: 1.2em;
+}
+
+#yetiDist {
+  position: absolute;
+  top: calc(16px + var(--safe-t));
+  right: calc(16px + var(--safe-r));
+  font-size: clamp(14px, 2.6vw, 18px);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+#biomeName {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(22px, 4vw, 36px);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+}
+
+#bl {
+  position: absolute;
+  left: calc(16px + var(--safe-l));
+  bottom: calc(18px + var(--safe-b));
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  font-size: clamp(13px, 2.4vw, 16px);
+  line-height: 1.35;
+  font-weight: 650;
+}
+
+#br {
+  position: absolute;
+  right: calc(16px + var(--safe-r));
+  bottom: calc(18px + var(--safe-b));
+  text-align: right;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+#speed {
+  font-size: clamp(22px, 4vw, 32px);
+  font-weight: 800;
+}
+
+#speed small {
+  font-size: 0.48em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+#power {
+  margin-top: 4px;
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 1.1em;
+}
+
+#pops {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  width: min(90vw, 420px);
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.pop {
+  color: var(--gold);
+  font-weight: 800;
+  font-size: clamp(18px, 3.4vw, 26px);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(8px);
+  animation: pop 1.15s ease-out forwards;
+}
+
+@keyframes pop {
+  0% { opacity: 0; transform: translateY(10px) scale(0.92); }
+  18% { opacity: 1; transform: translateY(0) scale(1.04); }
+  100% { opacity: 0; transform: translateY(-28px) scale(1); }
+}
+
+#touchui {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+#touchui.hidden { display: none; }
+
+.bigbtn {
+  pointer-events: auto;
+  position: absolute;
+  min-width: 84px;
+  min-height: 84px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: white;
+  font: 800 16px/1 "Avenir Next", "Segoe UI", sans-serif;
+  letter-spacing: 0.08em;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(8px);
+}
+
+#jumpBtn {
+  right: calc(18px + var(--safe-r));
+  bottom: calc(86px + var(--safe-b));
+}
+
+#tiltBtn {
+  left: calc(18px + var(--safe-l));
+  bottom: calc(86px + var(--safe-b));
+  min-width: 72px;
+  min-height: 72px;
+  font-size: 13px;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(18px + var(--safe-t)) calc(18px + var(--safe-r)) calc(18px + var(--safe-b)) calc(18px + var(--safe-l));
+  background: linear-gradient(180deg, rgba(18, 24, 36, 0.28), rgba(18, 24, 36, 0.55));
+}
+
+.overlay.hidden { display: none; }
+
+.card {
+  width: min(520px, 100%);
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 24px;
+  padding: 22px 20px 18px;
+  text-align: center;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+}
+
+.card h1 {
+  font-size: clamp(34px, 8vw, 56px);
+  letter-spacing: 0.16em;
+  color: var(--cyan);
+  text-shadow: 0 0 18px rgba(80, 210, 255, 0.45);
+}
+
+.card .sub {
+  margin: 6px 0 16px;
+  color: #d5e6f5;
+  font-size: 15px;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+
+.choice, .play, .ghost {
+  min-height: 52px;
+  min-width: 132px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+  font: 750 16px/1.1 "Avenir Next", "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+
+.choice.active, .play {
+  background: linear-gradient(180deg, #ffcf6a, #f0a23a);
+  color: #2a1b08;
+  border-color: transparent;
+}
+
+.play { min-width: 180px; font-size: 18px; }
+
+.hint {
+  margin-top: 12px;
+  color: #c9d8e8;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+#overStats {
+  margin: 8px 0 14px;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+#overTitle { color: var(--gold); letter-spacing: 0.08em; }
+
+@media (max-height: 430px) {
+  .card { padding: 14px 16px; }
+  .card h1 { font-size: 32px; }
+  #jumpBtn, #tiltBtn { bottom: calc(64px + var(--safe-b)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop { animation-duration: 0.7s; }
+  #blurveil { display: none; }
+}
