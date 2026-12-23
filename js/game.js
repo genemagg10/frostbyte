@@ -3,6 +3,8 @@ import { createWorld, heightAt, biomeAt } from './world.js';
 import { createRider, createYeti, poseYeti } from './models.js';
 import { createInput } from './input.js';
 import { createHud } from './hud.js';
+import { unlockAudio, setWind, sfx } from './audio.js';
+import { createFx } from './fx.js';
 import { clamp } from './noise.js';
 
 const canvas = document.getElementById('view');
@@ -31,6 +33,8 @@ scene.add(sun.target);
 const world = createWorld(scene, quality);
 const input = createInput();
 const hud = createHud();
+const fx = createFx();
+let flakeCount = 0;
 
 let ride = 'skier';
 let easy = false;
@@ -76,6 +80,7 @@ function crash() {
     hud.pop('Shield!');
     return;
   }
+  sfx.crash();
   state.crash = 1.1;
   state.speed *= 0.38;
   state.yetiGap = Math.max(4, state.yetiGap - (easy ? 8 : 14));
@@ -98,8 +103,8 @@ function bindTitle() {
       document.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('active', b === btn));
     });
   });
-  document.getElementById('playBtn').addEventListener('click', resetRun);
-  document.getElementById('againBtn').addEventListener('click', resetRun);
+  document.getElementById('playBtn').addEventListener('click', () => { unlockAudio(); resetRun(); });
+  document.getElementById('againBtn').addEventListener('click', () => { unlockAudio(); resetRun(); });
 }
 bindTitle();
 
@@ -122,6 +127,7 @@ function tick() {
   if (state.mode === 'intro') {
     state.intro -= dt;
     state.z += 6 * dt;
+    state.distance = state.z;
     if (state.intro <= 0) state.mode = 'play';
   } else if (state.mode === 'play' || state.mode === 'crash') {
     if (state.crash > 0) {
@@ -136,6 +142,7 @@ function tick() {
         if (state.air <= 0) {
           state.vy = 7.2;
           state.air = 0.01;
+          sfx.jump();
         } else if (Math.abs(sample.steer) > 0.2) state.spin += Math.sign(sample.steer) * Math.PI * 2;
         else state.flip += Math.PI * 2;
       }
@@ -153,6 +160,7 @@ function tick() {
         if (state.flip >= Math.PI * 1.6) addScore(6400, 'Backflip');
         if (Math.abs(state.spin) >= Math.PI * 1.6) addScore(2200, 'Spin');
       }
+      if (state.air > 0.2) sfx.land();
       state.y = 0; state.vy = 0; state.air = 0; state.spin = 0; state.flip = 0;
     } else if (state.y > 0) state.air += dt;
 
@@ -183,7 +191,12 @@ function tick() {
       }
       if (Math.hypot(p.x - state.x, p.z - state.z) < 1.6) {
         p.taken = true; p.mesh.visible = false;
-        if (p.type === 'flake') addScore(120, 'Snowflake');
+        sfx.pickup();
+        if (p.type === 'flake') {
+          addScore(120, 'Snowflake');
+          flakeCount += 1;
+          if (flakeCount === 5) fx.egg('❄');
+        }
         if (p.type === 'boost') { state.boost = 3.2; addScore(300, 'Boost'); }
         if (p.type === 'shield') { state.shield = 8; addScore(300, 'Shield'); }
         if (p.type === 'magnet') { state.magnet = 7; addScore(300, 'Magnet'); }
@@ -204,6 +217,7 @@ function tick() {
     if (state.yetiGap < 2.6) {
       state.mode = 'scoop';
       state.scoop = 2.2;
+      sfx.scoop();
     }
   } else if (state.mode === 'scoop') {
     state.scoop -= dt;
@@ -269,6 +283,8 @@ function tick() {
     powerLabel: state.boost > 0 ? 'BOOST' : state.shield > 0 ? 'SHIELD' : state.magnet > 0 ? 'MAGNET' : '',
   }, dt);
 
+  setWind(kmh, state.mode === 'play' || state.mode === 'intro');
+  fx.draw(kmh);
   renderer.render(scene, camera);
   requestAnimationFrame(tick);
 }
