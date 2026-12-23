@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createWorld, heightAt, biomeAt } from './world.js';
+import { createRider, createYeti, poseYeti } from './models.js';
 
 const canvas = document.getElementById('view');
 const quality = (window.innerWidth < 700 || matchMedia('(pointer: coarse)').matches) ? 'med' : 'high';
@@ -41,15 +42,14 @@ scene.add(sun.target);
 
 const world = createWorld(scene, quality);
 
-const rider = new THREE.Mesh(
-  new THREE.CapsuleGeometry(0.35, 0.9, 6, 12),
-  new THREE.MeshStandardMaterial({ color: '#2878C8' })
-);
-rider.castShadow = true;
+const rider = createRider('skier');
 scene.add(rider);
+const yeti = createYeti();
+scene.add(yeti);
 
 let z = 8;
 let x = 0;
+let holdLook = false;
 const clock = new THREE.Clock();
 camera.position.set(0, heightAt(0, 0) + 4.6, -11.5);
 
@@ -67,11 +67,16 @@ function tick() {
   const t = clock.elapsedTime;
   z += 18 * dt;
   const y = heightAt(x, z);
-  rider.position.set(x, y + 0.9, z);
+  rider.position.set(x, y, z);
+  const yetiZ = z - 14;
+  yeti.position.set(x * 0.4, 0, yetiZ);
+  poseYeti(yeti, t, heightAt(yeti.position.x, yetiZ), true);
   world.update(z, t);
-  const camY = y + 4.6;
-  camera.position.lerp(new THREE.Vector3(x * 0.25, camY, z - 11.5), 0.18);
-  camera.lookAt(x, y + 1.3, z + 22);
+  if (!holdLook) {
+    const camY = y + 4.2;
+    camera.position.lerp(new THREE.Vector3(x * 0.25, camY, z - 9.4), 0.18);
+    camera.lookAt(x, y + 1.2, z + 18);
+  }
   sun.position.set(x - 50, y + 36, z - 18);
   sun.target.position.set(x, y, z + 10);
   renderer.render(scene, camera);
@@ -81,7 +86,13 @@ tick();
 
 window.FrostByte = {
   ready: true,
-  stage: 'world',
+  stage: 'characters',
+  lookBack() {
+    holdLook = true;
+    const y = heightAt(x, z);
+    camera.position.set(x + 3.2, y + 3.4, z + 8.2);
+    camera.lookAt(yeti.position.x, yeti.position.y + 1.9, yeti.position.z);
+  },
   setDistance(d) {
     z = d;
     const y = heightAt(x, z);
